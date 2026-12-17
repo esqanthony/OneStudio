@@ -42,7 +42,7 @@ export default function EditScreen() {
     try {
       const permission = await requestPermissionsAsync(true);
       if (!permission.granted) {
-        setStatus('Allow OneStudio to add to Photos in Settings to save videos.');
+        setStatus('Allow OneCreate to add to Photos in Settings to save videos.');
         return;
       }
       await Asset.create(uri);

@@ -306,7 +306,7 @@ export default function RecordScreen() {
       <View className="flex-1 items-center justify-center gap-6 bg-canvas px-8">
         <Text className="text-center text-2xl font-bold text-ink">Camera access is off</Text>
         <Text className="text-center text-base text-muted">
-          OneStudio needs the camera and microphone to record takes. Turn them on in Settings.
+          OneCreate needs the camera and microphone to record takes. Turn them on in Settings.
         </Text>
         <View className="w-full gap-3">
           <Button title="Open Settings" onPress={() => Linking.openSettings()} />

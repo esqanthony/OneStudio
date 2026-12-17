@@ -1,4 +1,4 @@
-# OneStudio
+# OneCreate
 
 Record, edit and publish short-form vertical video for TikTok, YouTube Shorts, Instagram Reels, X and LinkedIn.
 iOS app built with Expo.

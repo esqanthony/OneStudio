@@ -6,14 +6,14 @@ import type { ExpoConfig } from 'expo/config';
  */
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID ?? '5bf7c612-e2b2-41f9-879f-d4e7c18af92b';
 const EXPO_OWNER = process.env.EXPO_OWNER ?? 'esqanthony';
-const IOS_BUNDLE_ID = process.env.IOS_BUNDLE_ID ?? 'com.esqanthony.onestudio';
+const IOS_BUNDLE_ID = process.env.IOS_BUNDLE_ID ?? 'com.anthonylawson.onestudio';
 
-const CAMERA_TEXT = 'OneStudio uses the camera to record your video takes.';
-const MICROPHONE_TEXT = 'OneStudio records sound with your video takes.';
-const PHOTOS_TEXT = 'OneStudio adds slides from your Photos and saves your finished videos there.';
+const CAMERA_TEXT = 'OneCreate uses the camera to record your video takes.';
+const MICROPHONE_TEXT = 'OneCreate records sound with your video takes.';
+const PHOTOS_TEXT = 'OneCreate adds slides from your Photos and saves your finished videos there.';
 
 const config: ExpoConfig = {
-  name: 'OneStudio',
+  name: 'OneCreate',
   slug: 'onestudio',
   owner: EXPO_OWNER,
   version: '0.1.0',
@@ -46,7 +46,7 @@ const config: ExpoConfig = {
       'expo-media-library',
       {
         photosPermission: PHOTOS_TEXT,
-        savePhotosPermission: 'OneStudio saves your finished videos to Photos.',
+        savePhotosPermission: 'OneCreate saves your finished videos to Photos.',
         isAccessMediaLocationEnabled: false,
       },
     ],

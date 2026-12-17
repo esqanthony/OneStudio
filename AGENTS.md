@@ -1,6 +1,6 @@
-# OneStudio: notes for coding agents
+# OneCreate: notes for coding agents
 
-OneStudio is an iOS-only Expo app (Expo SDK 58, React Native 0.88, New Architecture) for
+OneCreate (repo and internal names still say OneStudio) is an iOS-only Expo app (Expo SDK 58, React Native 0.88, New Architecture) for
 recording, editing and publishing short-form vertical video. Read `architecture-and-roadmap.md`
 before making structural changes; it is the source of truth for scope and phases.
 
@@ -38,5 +38,5 @@ Run typecheck, lint, `npm test` and the iOS export before declaring a task done.
   from Expo's own modules in `node_modules/expo-*/ios`, and put logic that can be tested in TypeScript.
 - `expo-media-library`'s old functions (`saveToLibraryAsync`, …) throw at runtime in SDK 58. Use `Asset.create()`.
 - Config plugin permission options set to `false` delete that Info.plist key, even one set by another plugin.
-  After touching plugins, run the prebuild check and grep `ios/OneStudio/Info.plist` for the usage strings.
+  After touching plugins, run the prebuild check and grep `ios/OneCreate/Info.plist` for the usage strings.
 - Pure logic gets Jest tests (`npm test`), e.g. `src/features/recording/__tests__`.

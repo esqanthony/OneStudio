@@ -20,7 +20,7 @@ helps), and send it to Claude.
 ## B. Session survives the app closing
 1. New recording, record two takes.
 2. Swipe the app away from the app switcher.
-3. Reopen OneStudio. ✅ Projects shows **Unfinished recording · 2 takes**.
+3. Reopen OneCreate. ✅ Projects shows **Unfinished recording · 2 takes**.
 4. Tap **Continue**. ✅ The bar shows the 2 takes; record a third and tap Done. ✅ The video has all three.
 5. Bonus: start a take, and while it's recording swipe the app away. Reopen and continue.
    ✅ The cut-off take is kept (minus up to the last 2 seconds).
@@ -49,7 +49,7 @@ helps), and send it to Claude.
 1. Tap the **timer** tool until it says **1 min**. ✅ The bar now shows `/ 1:00`.
    Record until it stops by itself. ✅ "Reached the maximum length" appears.
 2. While recording, take a phone call or go to the Home Screen. ✅ The take is saved, not lost.
-3. Deny camera access (Settings → OneStudio), open the camera. ✅ "Camera access is off" with an
+3. Deny camera access (Settings → OneCreate), open the camera. ✅ "Camera access is off" with an
    **Open Settings** button.
 
 ## F. Slides as a visual aid (only you see them)

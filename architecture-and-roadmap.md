@@ -1,9 +1,13 @@
-# OneStudio — Architecture & Roadmap
+# OneCreate — Architecture & Roadmap
 
-_Status: proposal, awaiting approval. No app code has been written._
-_Written 2026-11-16. Package versions were checked against the npm registry that day._
+_Status: Phase 0 and Phase 1 code written; waiting on the first EAS build._
+_Written 2026-11-16, updated 2026-12-17. Package versions were checked against the npm registry on 2026-11-16._
 
-OneStudio is a native iOS app (built with Expo) for recording, editing and publishing short-form vertical video to TikTok, YouTube Shorts, Instagram Reels, X and LinkedIn.
+OneCreate (formerly OneStudio) is a native iOS app (built with Expo) for recording, editing and publishing short-form vertical video to TikTok, YouTube Shorts, Instagram Reels, X and LinkedIn.
+
+**Identity:** display name **OneCreate**; bundle ID **`com.anthonylawson.onestudio`** (registered before the rename, and kept: a bundle ID can't be changed once an App Store Connect app uses it, and users never see it). The Expo project slug, URL scheme, repo name and the `modules/onestudio-camera` module keep the old name; none of them are user-facing.
+
+**Priority:** the owner needs the app for their own videos first. Recording and editing come before anything to do with selling it; the paywall, accounts and App Store release come last and nothing built earlier should block them.
 
 **Hard constraint:** the developer has only an iPhone, with no Mac and no computer. All native compiling happens on EAS Build (Expo's cloud macOS machines). Distribution is through TestFlight. Code is written in Claude Code cloud sessions against this GitHub repo.
 
@@ -103,7 +107,7 @@ compose(project: EditDecisionList, opts: { resolution: '1080p' | '4k'; fps: 30 |
 ### 1.4 Folder structure
 
 ```
-OneStudio/
+OneStudio/        # repo root (repo name unchanged)
 ├── src/
 │   ├── app/                      # Expo Router routes (SDK 58 convention). Screens only, thin.
 │   │   ├── _layout.tsx           # Providers: theme, RevenueCat, Supabase, gesture root
@@ -224,14 +228,14 @@ Your proposed v1 is right. I'd make three small changes:
 
 **One-time setup needed from you:** follow `docs/setup-from-iphone.md`. You connect the GitHub repo to your Expo project and upload an App Store Connect API key to expo.dev, so builds run on EAS without anyone using the CLI. An Expo access token is needed only as a fallback, if Claude must run `eas` from a cloud session (Expo's API host is blocked from this cloud environment by default).
 
-### Phase 0: Skeleton and pipeline (≈1–2 days)
+### Phase 0: Skeleton and pipeline (done 2026-11-17)
 - `create-expo-app` (SDK 58, TypeScript), Expo Router tabs, NativeWind dark theme tokens, app icon placeholder
 - `eas.json` (development / preview / production profiles), EAS Workflow build → TestFlight, EAS Update channel
-- Bundle ID `com.<you>.onestudio`, App Store Connect app record
-- **Test on iPhone:** OneStudio installs from TestFlight and shows the Projects / Settings tabs in dark UI. Push a text change and watch it arrive through EAS Update.
+- Bundle ID `com.anthonylawson.onestudio`, App Store Connect app record named OneCreate
+- **Test on iPhone:** OneCreate installs from TestFlight and shows the Projects / Settings tabs in dark UI. Push a text change and watch it arrive through EAS Update.
 - _Exit criteria:_ the pipeline works end to end from a git push.
 
-### Phase 1: Recording screen (built 2026-11-18, per the recording spec)
+### Phase 1: Recording screen (code written 2026-11-18, per the recording spec)
 - `modules/onestudio-camera`: AVFoundation capture, one file per take, take joiner (AVMutableComposition → H.264 MP4)
 - Take-based recording: tap to record / tap to pause, segmented progress bar, Delete last take, Done joins takes
   and opens the video; optional session cap (1 / 3 / 10 min); session survives the app being killed
@@ -240,25 +244,30 @@ Your proposed v1 is right. I'd make three small changes:
 - Teleprompter (moved up from v1.1): manual scroll, size / colour / background / spacing / reading line,
   saved scripts and paste-in, scroll position kept between takes; panel above the preview in 16:9,
   overlay in 9:16
-- Preview screen with Save to Photos and Share (the editor proper is Phase 3)
-- Safe-zone overlays moved to Phase 3 (editor)
+- **Slides as a visual aid:** pick images from Photos and step through them while recording. Default layout
+  "Only me" shows them on screen but not in the video; optional "In video" layouts (corner / large) draw them
+  into the joined video at the times they were shown.
+- Preview screen with Save to Photos and Share (the editor proper is Phase 2)
 - **Test on iPhone:** `docs/recording-test-plan.md`
 
-### Phase 2: Export (≈1 week)
-_Joining already exists from Phase 1; this phase adds the watermark and export presets._
-- Extend the take joiner into the export pipeline (1080p30 / 1080p60) with progress and cancel
-- Watermark compositing (Skia-rendered PNG)
-- Save to Photos, share sheet, "Copy Caption & Open App" (caption field on the export screen)
-- **Test on iPhone:** record 3 clips, export, the video appears in Photos with the watermark, then share it to TikTok/IG drafts.
-
-### Phase 3: Timeline editor (≈2 weeks)
+### Phase 2: Timeline editor (≈2 weeks)
 - Edit decision list model in TypeScript (pure, unit-tested) with zustand undo/redo
 - Filmstrip thumbnails, trim handles, split at playhead, drag reorder, delete
 - Native preview view playing the composition (matches the export)
 - Text overlays: add, edit, drag, time range; rendered via Skia in both preview and export
+- Platform safe-zone overlays (TikTok, Shorts, Reels)
 - **Test on iPhone:** cut a 3-clip project down, add 2 text overlays, and the export matches the preview.
 
+### Phase 3: Export and sharing (≈1 week)
+_Joining already exists from Phase 1; this phase adds presets and posting helpers._
+- Extend the take joiner into the export pipeline (1080p30 / 1080p60) with progress and cancel
+- "Copy Caption & Open App" (caption field on the export screen)
+- **Test on iPhone:** record 3 clips, edit, export at both presets, then share to TikTok/IG drafts.
+
+_Phases 0–3 give the owner a complete tool for their own videos. Everything below is only needed to sell the app._
+
 ### Phase 4: Monetization and accounts (≈1 week)
+- Watermark compositing for the free tier (Skia-rendered PNG)
 - App Store Connect: subscription group, monthly $9.99 and yearly $79.99 products, 7-day free-trial introductory offers
 - RevenueCat: products, `pro` entitlement, offering, paywall (`react-native-purchases-ui`)
 - Gating: watermark removal and 1080p60 for Pro; Restore; manage-subscription link
@@ -318,4 +327,4 @@ _Prices are from my knowledge as of late 2026. Check each vendor's pricing page 
 1. ~~Camera library~~ Decided: custom AVFoundation module (needed for native landscape on iPhone 17 / Air).
 2. **Supabase in v1:** optional Sign in with Apple + metadata sync (as planned), or push Supabase to v1.1 for the smallest first release?
 3. **Free-tier limits:** watermark + 1080p30 only, or also a project cap?
-4. **Bundle ID / app name availability:** check that "OneStudio" is free in App Store Connect when you create the app record. If it's taken, you'll need a variant like "OneStudio: Creator Video".
+4. ~~Bundle ID / app name~~ Decided: display name OneCreate, bundle ID `com.anthonylawson.onestudio`. If "OneCreate" is taken as an App Store name, the App Store Connect record can use a variant (e.g. "OneCreate: Creator Video") without changing the bundle ID or the name under the icon.
