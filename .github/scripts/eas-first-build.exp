@@ -1,0 +1,32 @@
+#!/usr/bin/expect -f
+# One-time iOS setup: runs `eas build --auto-submit` interactively so EAS creates the
+# Apple distribution certificate and provisioning profile, and stores the App Store
+# Connect API key for submissions. Prompts are answered from environment variables.
+# Never prints the key itself.
+set timeout 900
+log_user 1
+set keypath $env(EXPO_ASC_API_KEY_PATH)
+set keyid $env(EXPO_ASC_KEY_ID)
+set issuer $env(EXPO_ASC_ISSUER_ID)
+# Text prompts start with their default filled in; typing appends to it, so erase it first.
+set clear [string repeat "\x7f" 80]
+
+proc answered {} {
+  # Wait for the prompt to be submitted (✔) or cancelled (✖) before matching the next one,
+  # so re-renders of the same prompt are not answered twice.
+  expect -re {✔|✖}
+}
+
+spawn env CI=false npx --yes eas-cli@28.5.0 build --platform ios --profile production --auto-submit --no-wait
+expect {
+  -re {Generate a new App Store Connect API Key\?[^\n]*›} { send "n"; answered; exp_continue }
+  -re {Which type of App Store Connect API key[^\n]*›} { send "\r"; answered; exp_continue }
+  -re {Path to App Store Connect API Key[^\n]*›} { send "$clear$keypath\r"; answered; exp_continue }
+  -re {Key ID:[^\n]*›} { send "$clear$keyid\r"; answered; exp_continue }
+  -re {Issuer ID:[^\n]*›} { send "$clear$issuer\r"; answered; exp_continue }
+  -re {\?[^\n]*›} { send "\r"; answered; exp_continue }
+  timeout { puts "\nTIMED OUT waiting for eas-cli"; exit 2 }
+  eof
+}
+catch wait result
+exit [lindex $result 3]

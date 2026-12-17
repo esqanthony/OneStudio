@@ -1,0 +1,62 @@
+# One-time setup of iOS signing, run from GitHub because expo.dev's key upload doesn't work on iPhone.
+# Triggered by pushing a change to .github/ios-setup-trigger. Needs these repository secrets:
+#   EXPO_TOKEN      Expo access token (expo.dev → Account settings → Access tokens)
+#   ASC_API_KEY_P8  text of the App Store Connect API key file (AuthKey_PT3D4M822C.p8)
+#   ASC_ISSUER_ID   Issuer ID shown above the App Store Connect API key list
+name: iOS first-time setup
+
+on:
+  push:
+    branches: [claude/onestudio-architecture-setup-db3stw, main]
+    paths: ['.github/ios-setup-trigger']
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_ASC_KEY_ID: PT3D4M822C
+      EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      EXPO_APPLE_TEAM_ID: ATK8X9XRPV
+      EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
+      EXPO_ASC_API_KEY_PATH: /tmp/AuthKey_PT3D4M822C.p8
+      LANG: C.UTF-8
+    steps:
+      - name: Check secrets are set
+        env:
+          P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$EXPO_TOKEN" ] || missing="$missing EXPO_TOKEN"
+          [ -n "$P8" ] || missing="$missing ASC_API_KEY_P8"
+          [ -n "$EXPO_ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          if [ -n "$missing" ]; then echo "Missing repository secrets:$missing"; exit 1; fi
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq expect
+
+      - name: Write the API key file (rebuilt in case copying on iPhone mangled line breaks)
+        env:
+          P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          node -e '
+            const fs = require("fs"), crypto = require("crypto");
+            const body = process.env.P8.replace(/-----(BEGIN|END) PRIVATE KEY-----/g, "").replace(/\s+/g, "");
+            const pem = "-----BEGIN PRIVATE KEY-----\n" + body.match(/.{1,64}/g).join("\n") + "\n-----END PRIVATE KEY-----\n";
+            crypto.createPrivateKey(pem); // throws if the pasted text is not a valid key
+            fs.writeFileSync(process.env.EXPO_ASC_API_KEY_PATH, pem, { mode: 0o600 });
+            console.log("Key file OK");
+          '
+
+      - name: Create signing credentials, start the build, queue TestFlight submission
+        run: expect .github/scripts/eas-first-build.exp
+
+      - name: Remove the key file
+        if: always()
+        run: rm -f "$EXPO_ASC_API_KEY_PATH"
