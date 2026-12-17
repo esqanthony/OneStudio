@@ -3,7 +3,7 @@
 # Apple distribution certificate and provisioning profile, and stores the App Store
 # Connect API key for submissions. Prompts are answered from environment variables.
 # Never prints the key itself.
-set timeout 900
+set timeout 300
 log_user 1
 set keypath $env(EXPO_ASC_API_KEY_PATH)
 set keyid $env(EXPO_ASC_KEY_ID)
@@ -12,13 +12,19 @@ set issuer $env(EXPO_ASC_ISSUER_ID)
 set clear [string repeat "\x7f" 80]
 
 proc answered {} {
+  set timeout 60
   # Wait for the prompt to be submitted (✔) or cancelled (✖) before matching the next one,
   # so re-renders of the same prompt are not answered twice.
   expect -re {✔|✖}
 }
 
-spawn env CI=false npx --yes eas-cli@28.5.0 build --platform ios --profile production --auto-submit --no-wait
+# The ASC variables are unset for the CLI: with them it signs in to Apple with the key and then
+# asks for an Apple ID password when storing the key for submissions. Build credentials
+# already exist on EAS, so it doesn't need Apple access; it is given the key via the prompts.
+spawn env -u EXPO_ASC_API_KEY_PATH -u EXPO_ASC_KEY_ID -u EXPO_ASC_ISSUER_ID CI=false npx --yes eas-cli@28.5.0 build --platform ios --profile production --auto-submit --no-wait
 expect {
+  -re {Do you want to log in to your Apple account\?[^\n]*›} { send "n"; answered; exp_continue }
+  -re {Apple ID:[^\n]*›} { puts "\nASKED FOR AN APPLE ID LOGIN - stopping"; exit 3 }
   -re {Generate a new App Store Connect API Key\?[^\n]*›} { send "n"; answered; exp_continue }
   -re {Which type of App Store Connect API key[^\n]*›} { send "\r"; answered; exp_continue }
   -re {Path to App Store Connect API Key[^\n]*›} { send "$clear$keypath\r"; answered; exp_continue }
