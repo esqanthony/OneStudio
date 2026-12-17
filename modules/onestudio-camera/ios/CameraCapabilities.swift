@@ -38,22 +38,49 @@ enum CameraCapabilities {
   static func nativeLandscapeCandidate(position: AVCaptureDevice.Position) -> (AVCaptureDevice, AVCaptureDevice.Format)? {
     guard #available(iOS 26.0, *) else { return nil }
     for device in devices(position: position) {
-      let formats = device.formats.filter { format in
-        let ratios = format.supportedDynamicAspectRatios
-        // 30 fps must be inside a supported range, or setting the frame duration raises an exception.
-        let supports30fps = format.videoSupportedFrameRateRanges.contains { $0.minFrameRate <= 30 && $0.maxFrameRate >= 30 }
-        return supports30fps && (ratios.contains(.ratio9x16) || ratios.contains(.ratio16x9))
+      // Largest landscape-capable format that is still video-sized (≤ 4K area), so files stay
+      // manageable. Plain loops with typed values: chained closures with arithmetic on tuple
+      // members are slow for the Swift type checker.
+      let maxArea: Int = 4096 * 4096
+      var best: AVCaptureDevice.Format?
+      var bestArea: Int = 0
+      for format in device.formats {
+        guard supportsLandscape(format) else { continue }
+        let area: Int = pixelArea(format)
+        if area <= maxArea && area > bestArea {
+          best = format
+          bestArea = area
+        }
       }
-      // Largest format that is still a video-sized format (≤ 4K area), so files stay manageable.
-      let best = formats
-        .map { ($0, CMVideoFormatDescriptionGetDimensions($0.formatDescription)) }
-        .filter { Int($0.1.width) * Int($0.1.height) <= 4096 * 4096 }
-        .max { Int($0.1.width) * Int($0.1.height) < Int($1.1.width) * Int($1.1.height) }
       if let best {
-        return (device, best.0)
+        return (device, best)
       }
     }
     return nil
+  }
+
+  @available(iOS 26.0, *)
+  private static func supportsLandscape(_ format: AVCaptureDevice.Format) -> Bool {
+    // 30 fps must be inside a supported range, or setting the frame duration raises an exception.
+    var supports30fps = false
+    for range in format.videoSupportedFrameRateRanges {
+      let minRate: Double = range.minFrameRate
+      let maxRate: Double = range.maxFrameRate
+      if minRate <= 30.0 && maxRate >= 30.0 {
+        supports30fps = true
+      }
+    }
+    guard supports30fps else { return false }
+    let ratios = format.supportedDynamicAspectRatios
+    if ratios.contains(.ratio9x16) { return true }
+    return ratios.contains(.ratio16x9)
+  }
+
+  private static func pixelArea(_ format: AVCaptureDevice.Format) -> Int {
+    let dims = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
+    let width: Int = Int(dims.width)
+    let height: Int = Int(dims.height)
+    return width * height
   }
 
   /// Best preset for recording vertical video that will be cropped to 16:9.

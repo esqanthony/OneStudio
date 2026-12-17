@@ -20,6 +20,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: sudo apt-get install -y -qq brotli zstd file >/dev/null
       - name: Latest iOS build
         run: |
           npx --yes eas-cli@28.5.0 build:list --platform ios --limit 1 --json --non-interactive > build.json
@@ -32,10 +33,16 @@ jobs:
           node -e 'const d=JSON.parse(require("fs").readFileSync("gql.json")); const b=d.data?.builds?.byId; if(!b){console.log(JSON.stringify(d).slice(0,2000));process.exit(0)} console.log("status:",b.status, JSON.stringify(b.error)); require("fs").writeFileSync("urls", b.logFiles.join("\n"))'
           i=0; : > all.log
           while read -r url; do [ -n "$url" ] || continue; i=$((i+1)); curl -sSL "$url" -o "part$i" || continue
-            if gzip -t "part$i" 2>/dev/null; then gunzip -c "part$i" > "part$i.txt"; else cp "part$i" "part$i.txt"; fi
+            kind=$(file -b "part$i"); echo "log part $i: $kind"
+            case "$kind" in
+              *gzip*) gunzip -c "part$i" > "part$i.txt" ;;
+              *Zstandard*) zstd -dc "part$i" > "part$i.txt" ;;
+              *text*|*JSON*) cp "part$i" "part$i.txt" ;;
+              *) brotli -dc "part$i" > "part$i.txt" 2>/dev/null || cp "part$i" "part$i.txt" ;;
+            esac
             node -e 'for (const l of require("fs").readFileSync(process.argv[1],"utf8").split("\n")) { if(!l) continue; try { const j=JSON.parse(l); console.log(`[${j.phase??""}] ${j.msg??""}`) } catch { console.log(l) } }' "part$i.txt" >> all.log
           done < urls
           echo "=== lines mentioning errors ==="
-          grep -n -i -E "error:|❌|fatal|failed" all.log | grep -v -i "warning:" | head -150 || true
+          grep -a -n -i -E "error:|❌|fatal|failed" all.log | grep -v -i "warning:" | head -150 || true
           echo "=== last 120 lines ==="
-          tail -n 120 all.log
+          tail -n 120 all.log | cut -c1-400

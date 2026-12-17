@@ -101,9 +101,11 @@ final class TakeJoiner {
     let layerInstruction = AVMutableVideoCompositionLayerInstruction(assetTrack: videoTrack)
     for segment in segments {
       let size = segment.uprightSize
-      let scale = max(renderSize.width / size.width, renderSize.height / size.height)
-      let offsetX = (renderSize.width - size.width * scale) / 2
-      let offsetY = (renderSize.height - size.height * scale) / 2
+      let scale: CGFloat = Swift.max(renderSize.width / size.width, renderSize.height / size.height)
+      let scaledWidth: CGFloat = size.width * scale
+      let scaledHeight: CGFloat = size.height * scale
+      let offsetX: CGFloat = (renderSize.width - scaledWidth) / 2
+      let offsetY: CGFloat = (renderSize.height - scaledHeight) / 2
       let placed = segment.uprightTransform
         .concatenating(CGAffineTransform(scaleX: scale, y: scale))
         .concatenating(CGAffineTransform(translationX: offsetX, y: offsetY))
@@ -116,7 +118,8 @@ final class TakeJoiner {
 
     let videoComposition = AVMutableVideoComposition()
     videoComposition.renderSize = renderSize
-    let fps = max(24, min(60, Int32(frameRate.rounded())))
+    let roundedRate: Int32 = Int32(frameRate.rounded())
+    let fps: Int32 = Swift.max(Int32(24), Swift.min(Int32(60), roundedRate))
     videoComposition.frameDuration = CMTime(value: 1, timescale: fps)
     videoComposition.instructions = [instruction]
     if !overlays.isEmpty {
@@ -196,12 +199,11 @@ final class TakeJoiner {
         continue
       }
 
-      let box = CGRect(
-        x: overlay.rect.minX * renderSize.width,
-        y: overlay.rect.minY * renderSize.height,
-        width: overlay.rect.width * renderSize.width,
-        height: overlay.rect.height * renderSize.height
-      )
+      let boxX: CGFloat = overlay.rect.minX * renderSize.width
+      let boxY: CGFloat = overlay.rect.minY * renderSize.height
+      let boxWidth: CGFloat = overlay.rect.width * renderSize.width
+      let boxHeight: CGFloat = overlay.rect.height * renderSize.height
+      let box = CGRect(x: boxX, y: boxY, width: boxWidth, height: boxHeight)
       let fitted = aspectFit(CGSize(width: image.width, height: image.height), in: box)
 
       let layer = CALayer()
@@ -232,8 +234,11 @@ final class TakeJoiner {
     guard let image = UIImage(contentsOfFile: url.path), image.size.width > 0, image.size.height > 0 else {
       return nil
     }
-    let scale = min(1, maxDimension / max(image.size.width, image.size.height))
-    let size = CGSize(width: (image.size.width * scale).rounded(), height: (image.size.height * scale).rounded())
+    let longest: CGFloat = Swift.max(image.size.width, image.size.height)
+    let scale: CGFloat = Swift.min(1, maxDimension / longest)
+    let scaledWidth: CGFloat = (image.size.width * scale).rounded()
+    let scaledHeight: CGFloat = (image.size.height * scale).rounded()
+    let size = CGSize(width: scaledWidth, height: scaledHeight)
     let format = UIGraphicsImageRendererFormat()
     format.scale = 1
     format.opaque = false
@@ -244,25 +249,33 @@ final class TakeJoiner {
 
   static func aspectFit(_ size: CGSize, in box: CGRect) -> CGRect {
     guard size.width > 0, size.height > 0 else { return box }
-    let scale = min(box.width / size.width, box.height / size.height)
-    let fitted = CGSize(width: size.width * scale, height: size.height * scale)
-    return CGRect(
-      x: box.midX - fitted.width / 2,
-      y: box.midY - fitted.height / 2,
-      width: fitted.width,
-      height: fitted.height
-    )
+    let scale: CGFloat = Swift.min(box.width / size.width, box.height / size.height)
+    let fittedWidth: CGFloat = size.width * scale
+    let fittedHeight: CGFloat = size.height * scale
+    let x: CGFloat = box.midX - fittedWidth / 2
+    let y: CGFloat = box.midY - fittedHeight / 2
+    return CGRect(x: x, y: y, width: fittedWidth, height: fittedHeight)
   }
 
   /// Output frame: 1920x1080 (16:9) or 1080x1920 (9:16) at most, never upscaled past the
   /// largest 16:9 / 9:16 region the source can supply. Dimensions are even for the encoder.
   static func renderSize(source: CGSize, landscape: Bool) -> CGSize {
-    func even(_ value: CGFloat) -> CGFloat { CGFloat(Int(value) / 2 * 2) }
-    if landscape {
-      let width = even(min(1920, source.width, source.height * 16 / 9))
-      return CGSize(width: width, height: even(width * 9 / 16))
-    }
-    let width = even(min(1080, source.width, source.height * 9 / 16))
-    return CGSize(width: width, height: even(width * 16 / 9))
+    // Written as small, explicitly typed steps: mixing literals and CGFloat in one expression
+    // made the Swift compiler give up type-checking ("unable to type-check this expression").
+    let maxWidth: CGFloat = landscape ? 1920 : 1080
+    let widthPerHeight: CGFloat = landscape ? (16.0 / 9.0) : (9.0 / 16.0)
+    let widthFromHeight: CGFloat = source.height * widthPerHeight
+    var width: CGFloat = maxWidth
+    width = Swift.min(width, source.width)
+    width = Swift.min(width, widthFromHeight)
+    width = even(width)
+    let rawHeight: CGFloat = width / widthPerHeight
+    return CGSize(width: width, height: even(rawHeight))
+  }
+
+  private static func even(_ value: CGFloat) -> CGFloat {
+    let whole: Int = Int(value)
+    let evenWhole: Int = whole - (whole % 2)
+    return CGFloat(evenWhole)
   }
 }
