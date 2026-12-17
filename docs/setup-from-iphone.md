@@ -46,13 +46,15 @@ Steps 3–5 need this approval. Steps 2 and 6 don't.
 5. Save.
 
 ## Step 4: Create the app in App Store Connect
+✅ Done: Apple ID `6848824671`, SKU `onestudio`. "OneCreate" was taken as a store name, so the App Store listing uses a variant; the name under the icon is still OneCreate.
+
 1. In Safari, go to **appstoreconnect.apple.com** (desktop-site mode is easier for this).
 2. **Apps** → **+** → **New App**.
    - **Platform:** iOS
    - **Name:** OneCreate. App names are unique across the App Store. If it's taken, try something like "OneCreate: Creator Video". The name under the icon on your phone stays OneCreate either way.
    - **Language:** your language
    - **Bundle ID:** `com.anthonylawson.onestudio` (pick it from the list)
-   - **SKU:** `onecreate` (any text works; only you see it)
+   - **SKU:** any text works; only you see it (`onestudio` was used)
 3. Open the app → **App Information**. Copy the **Apple ID** number and send it to Claude.
 4. Also: **Business** (or **Agreements, Tax, and Banking**) → accept the **Paid Apps** agreement and fill in tax and banking.
    - You don't need it until Phase 4 (subscriptions), but bank verification can take days, so start now.

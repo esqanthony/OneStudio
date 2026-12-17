@@ -327,4 +327,4 @@ _Prices are from my knowledge as of late 2026. Check each vendor's pricing page 
 1. ~~Camera library~~ Decided: custom AVFoundation module (needed for native landscape on iPhone 17 / Air).
 2. **Supabase in v1:** optional Sign in with Apple + metadata sync (as planned), or push Supabase to v1.1 for the smallest first release?
 3. **Free-tier limits:** watermark + 1080p30 only, or also a project cap?
-4. ~~Bundle ID / app name~~ Decided: display name OneCreate, bundle ID `com.anthonylawson.onestudio`. If "OneCreate" is taken as an App Store name, the App Store Connect record can use a variant (e.g. "OneCreate: Creator Video") without changing the bundle ID or the name under the icon.
+4. ~~Bundle ID / app name~~ Decided: display name OneCreate, bundle ID `com.anthonylawson.onestudio`. "OneCreate" was taken as an App Store name, so the App Store Connect record (Apple ID 6848824671, SKU onestudio) uses a variant. That doesn't change the bundle ID or the name under the icon; the store name can be edited before release.
