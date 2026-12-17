@@ -32,7 +32,7 @@ Steps 3–5 need this approval. Steps 2 and 6 don't.
 ## Step 2: Expo project (free)
 1. In Safari, go to **expo.dev** and sign up or sign in.
 2. **Create a project** named `onestudio`.
-✅ Done (project `onestudio`, owner `esqanthony`).
+✅ Done (project `onestudio`, owner `esqanthonys-team` (an Expo team account)).
 
 3. Copy the **Project ID** and your **username**, and send both to Claude. Claude puts them in `app.config.ts`.
 

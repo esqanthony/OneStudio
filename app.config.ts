@@ -5,7 +5,7 @@ import type { ExpoConfig } from 'expo/config';
  * (see docs/setup-from-iphone.md), or override them with environment variables.
  */
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID ?? '5bf7c612-e2b2-41f9-879f-d4e7c18af92b';
-const EXPO_OWNER = process.env.EXPO_OWNER ?? 'esqanthony';
+const EXPO_OWNER = process.env.EXPO_OWNER ?? 'esqanthonys-team';
 const IOS_BUNDLE_ID = process.env.IOS_BUNDLE_ID ?? 'com.anthonylawson.onestudio';
 
 const CAMERA_TEXT = 'OneCreate uses the camera to record your video takes.';
