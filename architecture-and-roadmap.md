@@ -1,11 +1,19 @@
 # OneCreate — Architecture & Roadmap
 
-_Status: Phase 0 and Phase 1 code written; waiting on the first EAS build._
-_Written 2026-11-16, updated 2026-12-17. Package versions were checked against the npm registry on 2026-11-16._
+_Status: Phase 0 done and Phase 1 installed on the owner's iPhone via TestFlight (build 0.1.0 (2), 2026-12-18); on-device testing starts next._
+_Written 2026-11-16, updated 2026-12-18. Package versions were checked against the npm registry on 2026-11-16._
 
 OneCreate (formerly OneStudio) is a native iOS app (built with Expo) for recording, editing and publishing short-form vertical video to TikTok, YouTube Shorts, Instagram Reels, X and LinkedIn.
 
 **Identity:** display name **OneCreate**; bundle ID **`com.anthonylawson.onestudio`** (registered before the rename, and kept: a bundle ID can't be changed once an App Store Connect app uses it, and users never see it). The Expo project slug, URL scheme, repo name and the `modules/onestudio-camera` module keep the old name; none of them are user-facing.
+
+**Central idea: "phonemaxxing".** Everything a creator needs, done entirely on the phone, with the phone at the centre. Use it as the test for new features: does this let someone do more of the job from their phone, with less setup?
+
+**Product principles (from the owner's notes, 2026-12-18):**
+1. **All mobile.** No step should need a computer, for the owner building it or for users.
+2. **Perfect iPhone filming with no reconfiguration.** The app picks the best capture settings itself; fix bad results by improving defaults, not by adding settings.
+3. **Tools in the upper third.** Script, images, slides and slideshow sit in the top third of the screen, next to the lens, so the creator's eyes stay near the camera while reading or glancing at visuals.
+4. **Built-in editing first, AI optional.** Effects and editing tools work by hand, immediately, without AI. AI assistance (see "AI timeline assistant" below) is an optional layer on top, never required.
 
 **Priority:** the owner needs the app for their own videos first. Recording and editing come before anything to do with selling it; the paywall, accounts and App Store release come last and nothing built earlier should block them.
 
@@ -249,6 +257,10 @@ Your proposed v1 is right. I'd make three small changes:
   into the joined video at the times they were shown.
 - Preview screen with Save to Photos and Share (the editor proper is Phase 2)
 - **Test on iPhone:** `docs/recording-test-plan.md`
+- **Next, from on-device testing:** fixes the owner finds, plus a review of the recording layout against the
+  "tools in the upper third" principle (one consistent panel near the lens for script, images and slides) and the
+  "no reconfiguration" principle (focus, exposure, stabilisation and audio defaults).
+- **App icon:** black phone silhouette with a camera lens, on a white background. Ships with the next native build.
 
 ### Phase 2: Timeline editor (≈2 weeks)
 - Edit decision list model in TypeScript (pure, unit-tested) with zustand undo/redo
@@ -256,6 +268,9 @@ Your proposed v1 is right. I'd make three small changes:
 - Native preview view playing the composition (matches the export)
 - Text overlays: add, edit, drag, time range; rendered via Skia in both preview and export
 - Platform safe-zone overlays (TikTok, Shorts, Reels)
+- Built-in effects that work immediately, without AI (the exact set is decided with the owner during this phase)
+- **Timeline notes:** the creator can pin notes to points on the timeline (e.g. "cut this pause", "zoom here").
+  Stored in the edit decision list, so a later AI assistant can read and act on them.
 - **Test on iPhone:** cut a 3-clip project down, add 2 text overlays, and the export matches the preview.
 
 ### Phase 3: Export and sharing (≈1 week)
@@ -284,6 +299,11 @@ _Phases 0–3 give the owner a complete tool for their own videos. Everything be
 ### After v1
 - **v1.1:** captions (Apple Speech → whisper.rn if needed), teleprompter auto-scroll, speed
 - **v1.2:** voiceover, user-imported music, 4K/60, per-platform caption adaptation
+- **AI timeline assistant (optional, after the editor ships):** the creator asks an AI (Claude) to edit the
+  finished recording: cut, add effects, adjust any timeline element, and act on the timeline notes. It works by
+  reading and changing the same edit decision list the manual editor uses, so every AI change can be undone or
+  tweaked by hand. Needs a small server (e.g. a Supabase Edge Function) so the AI API key is never in the app,
+  and each request costs money to run, so it likely sits behind Pro if the app is sold.
 - **v2:** multi-track timeline; direct posting (one platform at a time, starting with YouTube, which has the most predictable API approval)
 
 **Rough total to v1 submission: 6–8 weeks** of build sessions, depending on your testing turnaround.
